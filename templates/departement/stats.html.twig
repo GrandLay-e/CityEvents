@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Statistiques par Département{% endblock %}
+
+{% block content %}
+    <div class="container">
+        <h1>Statistiques par Département</h1>
+
+        {% if stats is empty %}
+            <p>Aucune statistique disponible.</p>
+        {% else %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Département</th>
+                        <th>Nombre d'événements</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for stat in stats %}
+                        <tr>
+                            <td>{{ stat.code }}</td>
+                            <td>{{ stat.name }}</td>
+                            <td>{{ stat.eventCount }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+{% endblock %}

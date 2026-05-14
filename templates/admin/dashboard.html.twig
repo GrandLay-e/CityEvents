@@ -1,0 +1,56 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Dashboard - Administration{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-5 bg-light">
+    <div class="container">
+        <div class="mb-5">
+            <h1 class="display-4 fw-bold mb-2">Administration</h1>
+            <p class="text-muted fs-5">Gestion centralisée de votre plateforme</p>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ path('admin_users') }}" class="card admin-card-link text-decoration-none h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="admin-card-icon fs-1">👥</div>
+                        <div>
+                            <h5 class="card-title mb-1">Utilisateurs</h5>
+                            <p class="card-text text-muted mb-0">{{ userCount }} utilisateurs</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ path('admin_events') }}" class="card admin-card-link text-decoration-none h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="admin-card-icon fs-1">📅</div>
+                        <div>
+                            <h5 class="card-title mb-1">Événements</h5>
+                            <p class="card-text text-muted mb-0">{{ eventCount }} événements</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <a href="{{ path('admin_categories') }}" class="card admin-card-link text-decoration-none h-100 border-0 shadow-sm">
+                    <div class="card-body d-flex align-items-center gap-3">
+                        <div class="admin-card-icon fs-1">🏷️</div>
+                        <div>
+                            <h5 class="card-title mb-1">Catégories</h5>
+                            <p class="card-text text-muted mb-0">{{ categoryCount }} catégories</p>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+
+        <div class="border-top pt-4">
+            <a href="{{ path('app_home') }}" class="btn btn-outline-secondary"><i class="fas fa-arrow-left me-2"></i>Retour au site</a>
+        </div>
+    </div>
+</div>
+{% endblock %}

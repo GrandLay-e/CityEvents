@@ -1,0 +1,250 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Événements{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .event-page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .event-grid {
+            margin-top: 1rem;
+        }
+
+        .event-card {
+            height: 100%;
+            border: 0;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 28px rgba(15, 23, 42, 0.16);
+        }
+
+        .event-card-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+        }
+
+        .event-category {
+            display: inline-block;
+            color: #fff;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+
+        .event-description {
+            color: #4b5563;
+            font-size: 0.95rem;
+            margin-bottom: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .event-dates {
+            font-size: 0.9rem;
+            color: #374151;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .event-dates span {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            border-radius: 0.55rem;
+            padding: 0.4rem 0.6rem;
+            line-height: 1.25;
+        }
+
+        .event-dates .event-location {
+            color: #1f2937;
+            font-weight: 500;
+        }
+
+        .event-location-icon {
+            color: #2563eb;
+            font-size: 0.9rem;
+        }
+
+        .event-actions {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .event-empty {
+            border: 1px dashed #9ca3af;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            color: #6b7280;
+            margin-top: 1rem;
+        }
+
+        .event-filter-form {
+            background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+            border: 1px solid #e5e7eb;
+            border-radius: 0.9rem;
+            padding: 0.75rem;
+        }
+
+        .event-filter-select {
+            height: 44px;
+            border-radius: 0.7rem;
+            border-color: #cfd8e3;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .event-filter-select:hover {
+            border-color: #9db2cc;
+        }
+
+        .event-filter-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.2);
+        }
+
+        .event-filter-btn {
+            height: 44px;
+            border-radius: 0.7rem;
+            font-weight: 600;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+{% block content %}
+<div class="event-page-header ms-3 me-3 mt-5">
+    <h1 class="m-0">Événements</h1>
+    <a href="{{ path('event_new') }}" class="btn btn-primary" aria-label="Créer un événement" title="Créer un événement">Créer un événement</a>
+</div>
+
+<div class="row g-3 ms-3 me-3">
+    {# Formulaire de recherche d'événements #}
+    <div class="">
+        <form method="get" action="{{ path('event_index') }}" class="mb-3">
+            <div class="input-group">
+                <input type="text" class="form-control" placeholder="Rechercher un événement..." name="search">
+                <button class="btn btn-outline-primary" type="submit">Rechercher</button>
+            </div>
+        </form>
+    </div>
+
+    {# Formulaire de Filtrage par catégorie et ville #}
+    <form method="get" action="{{ path('event_index') }}" class="mb-3 event-filter-form">
+        <div class="row g-2 align-items-end">
+            <div class="col-12 col-md-5">
+                <select class="form-select event-filter-select" name="category">
+                    {% if selectedCategory == '' %}
+                        <option value="">Toutes les catégories</option>
+                    {% else %}
+                        <option value="">{{ selectedCategory }}</option>
+                    {% endif %}
+                    {% for category in categories %}
+                        <option value="{{ category.label }}">{{ category.label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-md-5">
+                <select class="form-select event-filter-select" name="ville">
+                    {% if selectedCity == '' %}
+                        <option value="">Toutes les villes</option>
+                    {% else %}
+                        <option value="">{{ selectedCity }}</option>
+                    {% endif %}
+                    {% for ville in villes %}
+                        <option value="{{ ville }}">{{ ville }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-md-2 d-grid">
+                <select class="form-select event-filter-select" name="departement">
+                    {% if selectedDepartement == '' %}
+                        <option value="" selected>Tous les départements</option>
+                    {% else %}
+                        <option value="">Tous les départements</option>
+                    {% endif %}
+                    {% for departement in departements %}
+                        <option value="{{ departement.id }}" {% if selectedDepartement == departement.id %}selected{% endif %}>{{ departement.nom }}</option>
+                    {% endfor %}
+                </select>
+
+            </div>
+
+            <div class="col-12 col-md-2 d-grid">
+                <button class="btn btn-primary event-filter-btn" type="submit">Filtrer</button>
+            </div>
+        </div>
+    </form>
+
+</div>
+    {% block event_list %}
+    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4 event-grid ms-3 me-3">
+        {% for eventData in events %}
+            {% set event = eventData.event %}
+            {% set imagePath = event.image %}
+            {% if imagePath and '/public/' in imagePath %}
+                {% set imagePath = imagePath|split('/public/')|last %}
+            {% endif %}
+            <div class="col">
+                <div class="card event-card" style="border-top: 5px solid {{ event.category.color }};">
+                    {% if imagePath %}
+                        <img src="{{ imagePath starts with('http') ? imagePath : asset(imagePath) }}" class="event-card-image" alt="Image de l'événement {{ event.title }}">
+                    {% endif %}
+                    <div class="card-body">
+                        <span class="event-category" style="background-color: {{ event.category.color }};">{{ event.category.label }}</span>
+                        <h5 class="card-title mb-2">{{ event.title }}</h5>
+                        <p class="event-description">{{ event.description }}</p>
+                        <div class="event-dates">
+                            <span><strong>Début:</strong> {{ event.startAt|date('d/m/Y H:i') }}</span>
+                            <span><strong>Fin:</strong> {{ event.endAt|date('d/m/Y H:i') }}</span>
+                            <span class="event-location"><i class="fa fa-location-pin event-location-icon"></i>{{ event.city }}</span>
+                            <span class="event-location"><i class="fa fa-location-pin event-location-icon"></i>{{ event.departement.nom }}</span>
+                            <span><strong>Participants:</strong> {{ eventData.participantsCount }} / {{ event.capacity }} ({{ eventData.participationRate|number_format(0, ',', ' ') }}%)</span>
+                            <span><strong>Prix:</strong> {{ event.price ? event.price ~ ' €' : 'Gratuit' }}</span>
+                        </div>
+                        <div class="event-actions">
+                            <a href="{{ path('event_show', {'id':event.id}) }}" class="btn btn-primary btn-sm">Voir</a>
+                            {% if (is_granted('ROLE_USER') and event.creator == app.user ) or is_granted('ROLE_ADMIN') %}
+                                <a href="{{ path('event_edit', {'id': event.id}) }}" class="btn btn-outline-secondary btn-sm">Modifier</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        {% else %}
+            <div class="col-12">
+                <div class="event-empty">Aucun événement pour le moment.</div>
+            </div>
+        {% endfor %}
+    </div>
+    {% endblock %}
+{% endblock %}
+
+{% endblock %}

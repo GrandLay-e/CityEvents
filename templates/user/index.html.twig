@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon profil{% endblock %}
+
+{% block body %}
+    <div class="container my-5">
+        <div class="row">
+            <div class="col-md-8 mx-auto">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h2 class="mb-0">👤 Mon profil</h2>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4 fw-bold">Prénom :</div>
+                            <div class="col-md-8">{{ user.firstName }}</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4 fw-bold">Nom : </div>
+                            <div class="col-md-8">{{ user.lastName }}</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4 fw-bold">Email :</div>
+                            <div class="col-md-8">{{ user.email }}</div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4 fw-bold">Adresse :</div>
+                            <div class="col-md-8">{{ user.address ??  'Non renseignée' }}</div>
+                        </div>
+
+                        <hr>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="{{ path('app_user_edit') }}" class="btn btn-primary">
+                                <i class="fas fa-edit"></i> Modifier mon profil
+                            </a>
+                            <a href="{{ path('app_user_change_password') }}" class="btn btn-warning">
+                                <i class="fas fa-key"></i> Changer mon mot de passe
+                            </a>
+                            <form method="get" action="{{ path('app_user_delete') }}">
+                                <button type="submit" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i> Supprimer mon compte
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% block form_errors %}
+    {% if errors|length > 0 %}
+        <div style="padding: 15px; margin-top: 10px; 8px; color: #842029; ">
+            {% for error in errors %}
+                ⚠️ {{ error. message }}<br>
+            {% endfor %}
+        </div>
+    {% endif %}
+{% endblock %}

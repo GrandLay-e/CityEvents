@@ -1,0 +1,16 @@
+{{ form_start(form) }}
+    {{ form_errors(form) }}
+    {{ form_row(form.title) }}
+    {{ form_row(form.description) }}
+    {{ form_row(form.category) }}
+    {{ form_row(form.startAt) }}
+    {{ form_row(form.endAt) }}
+    {{ form_row(form.location) }}
+    {{ form_row(form.city) }}
+    {{ form_row(form.departement) }}
+    {{ form_row(form.capacity) }}
+    {{ form_row(form.price) }}
+    {{ form_row(form.imageFile) }}
+{#    <button type="submit" class="btn btn-success">Enregistrer</button>#}
+    {{ form_row(form.submit) }}
+{{ form_end(form) }}

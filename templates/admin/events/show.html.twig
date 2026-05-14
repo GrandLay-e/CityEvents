@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }} - Administration{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 bg-light min-vh-100">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">{{ event.title }}</h1>
+            <div class="gap-2 d-flex">
+                <a href="{{ path('admin_events') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-2"></i>Retour</a>
+                <a href="{{ path('admin_events_edit', {id: event.id}) }}" class="btn btn-warning btn-sm"><i class="fas fa-edit me-2"></i>Éditer</a>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <dl class="row">
+                    <dt class="col-sm-3">Titre:</dt>
+                    <dd class="col-sm-9">{{ event.title }}</dd>
+
+                    <dt class="col-sm-3">Description:</dt>
+                    <dd class="col-sm-9">{{ event.description }}</dd>
+
+                    <dt class="col-sm-3">Catégorie:</dt>
+                    <dd class="col-sm-9"><span class="badge bg-warning text-dark">{{ event.category.label }}</span></dd>
+
+                    <dt class="col-sm-3">Date début:</dt>
+                    <dd class="col-sm-9">{{ event.startAt|date('d/m/Y H:i') }}</dd>
+
+                    <dt class="col-sm-3">Date fin:</dt>
+                    <dd class="col-sm-9">{{ event.endAt|date('d/m/Y H:i') }}</dd>
+
+                    <dt class="col-sm-3">Lieu:</dt>
+                    <dd class="col-sm-9">{{ event.location }}, {{ event.city }}</dd>
+
+                    <dt class="col-sm-3">Capacité:</dt>
+                    <dd class="col-sm-9">{{ event.capacity }} personnes ({{ event.users|length }} inscrits)</dd>
+
+                    <dt class="col-sm-3">Créateur:</dt>
+                    <dd class="col-sm-9"><code>{{ event.creator.email }}</code></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-header bg-light fw-bold">
+                <i class="fas fa-users me-2"></i>Participants ({{ event.users|length }})
+            </div>
+            <div class="card-body">
+                {% if event.users|length == 0 %}
+                    <p class="text-muted mb-0">Aucun participant pour le moment.</p>
+                {% else %}
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Email</th>
+                                    <th>Nom</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for user in event.users %}
+                                    <tr>
+                                        <td><code>{{ user.email }}</code></td>
+                                        <td>{{ user.firstName }} {{ user.lastName }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <form method="POST" action="{{ path('admin_events_delete', {id: event.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet événement ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_event') }}">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-2"></i>Supprimer l'événement</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

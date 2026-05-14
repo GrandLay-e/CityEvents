@@ -1,0 +1,80 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block body %}
+<div class="container py-5 mt-4">
+    <div>
+        {% for message in app.flashes('success') %}
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+        {% for message in app.flashes('error') %}
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    </div>
+    <div class="row">
+        <div class="col-md-8">
+            <h1 class="mb-4">{{ event.title }}</h1>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <p class="card-text">{{ event.description }}</p>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <p><strong>Début :</strong> {{ event.startAt ? event.startAt|date('Y-m-d H:i') : 'Non défini' }}</p>
+                    <p><strong>Fin :</strong> {{ event.endAt ? event.endAt|date('Y-m-d H:i') : 'Non défini' }}</p>
+                    <p><strong>Lieu :</strong> {{ event.location }}</p>
+                    <p><strong>Ville :</strong> {{ event.city }}</p>
+                    <p><strong>Département :</strong> {{ event.departement.nom }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Capacité :</strong> {{ event.capacity }}</p>
+                    <p><strong>Prix :</strong> {{ event.price ? event.price ~ ' €' : 'Gratuit' }}</p>
+                </div>
+            </div>
+
+            {% if is_granted('ROLE_USER')%}
+                {% if event.creator == app.user or is_granted('ROLE_ADMIN') %}
+                    <div class="d-flex gap-2">
+                        <a href="{{ path('event_edit', {'id': event.id}) }}" class="btn btn-primary">Modifier</a>
+                        <form method="post" action="{{ path('event_delete', {'id': event.id}) }}" onsubmit="return confirm('Supprimer cet événement ?');">
+                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
+                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                        </form>
+                {% else %}
+                    {% set now = 'now'|date('U') %}
+                    {% set eventStart = event.startAt|date('U') %}
+                    {% if eventStart > now %}
+                        {% if app.user not in participations %}
+                        <form method="post" action="{{ path('event_participate', {'id': event.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('participate' ~ event.id) }}">
+                            <button type="submit" class="btn btn-primary">Participer</button>
+                        </form>
+                        {% else %}
+                        <form method="post" action="{{ path('event_unparticipate', {'id': event.id}) }}">
+                            <input type="hidden" name="_token" value="{{ csrf_token('unparticipate' ~ event.id) }}">
+                            <button type="submit" class="btn btn-danger">Ne plus participer</button>
+                        </form>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-warning" role="alert">
+                            <strong>Événement commencé :</strong> Les inscriptions ne sont plus possibles.
+                        </div>
+                    {% endif %}
+                {% endif %}
+                <a href="{{ path('event_index') }}" class="btn btn-secondary mt-3">Retour à la liste</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

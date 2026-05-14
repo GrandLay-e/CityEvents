@@ -1,0 +1,207 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Accueil - City Events{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .home-hero {
+            background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 55%, #0a58ca 100%);
+            color: #fff;
+            border-radius: 0 0 1.25rem 1.25rem;
+            box-shadow: 0 12px 24px rgba(13, 110, 253, 0.2);
+        }
+
+        .home-main {
+            max-width: 1220px;
+        }
+
+        .home-section-title {
+            font-weight: 700;
+            letter-spacing: 0.01em;
+        }
+
+        .home-category-card,
+        .home-event-card {
+            border: 0;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .home-category-card {
+            background: linear-gradient(90deg, var(--category-color) 0%, #ffffff 45%);
+        }
+
+        .home-category-card:hover,
+        .home-event-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 16px 28px rgba(15, 23, 42, 0.16);
+        }
+
+        .home-event-image {
+            width: 100%;
+            height: 190px;
+            object-fit: cover;
+        }
+
+        .home-category-chip {
+            display: inline-block;
+            color: #fff;
+            padding: 0.35rem 0.8rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.65rem;
+        }
+
+        .home-event-meta {
+            color: #6b7280;
+            font-size: 0.9rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .home-event-description {
+            color: #4b5563;
+            font-size: 0.95rem;
+            margin-bottom: 0.9rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .home-empty {
+            border: 1px dashed #94a3b8;
+            border-radius: 0.85rem;
+            padding: 1.5rem;
+            text-align: center;
+            color: #64748b;
+        }
+
+    </style>
+{% endblock %}
+
+{% block body %}
+    <section class="home-hero py-5 mb-4">
+        <div class="container home-main">
+            <div class="row">
+                <div class="col-lg-8 mx-auto text-center">
+                    <h1 class="display-5 fw-bold mb-3">Bienvenue sur City Events</h1>
+                    <p class="lead mb-4">Découvrez, suivez et participez aux meilleurs événements près de chez vous.</p>
+                    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+                        <a href="{{ path('event_index') }}" class="btn btn-light btn-lg px-4">
+                            <i class="fas fa-calendar"></i> Voir les événements
+                        </a>
+                        {% if not is_granted('ROLE_USER') %}
+                            <a href="{{ path('app_register') }}" class="btn btn-outline-light btn-lg px-4">S'inscrire</a>
+                        {% else %}
+                            <a href="{{ path('event_new') }}" class="btn btn-outline-light btn-lg px-4">Créer un événement</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container home-main my-5">
+        {% if categories is not empty %}
+            <section class="mb-5">
+                <h2 class="home-section-title mb-4">Catégories populaires</h2>
+                <div class="row g-3">
+                    {% for category in categories|slice(0, 8) %}
+                        <div class="col-md-4 col-lg-3">
+                            <a href="{{ path('event_index', {category: category.label}) }}" class="text-decoration-none">
+                                <article class="card h-100 text-center home-category-card" style="--category-color: {{ category.color ?: '#6c757d' }};">
+                                    <div class="card-body">
+                                        <h5 class="card-title mb-2" style="">{{ category.label }}</h5>
+                                        <p class="text-muted small mb-0">{{ category.events|length }} événement(s)</p>
+                                    </div>
+                                </article>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if popularEvents is not empty %}
+            <section class="mb-5">
+                <h2 class="home-section-title mb-4">Événements populaires</h2>
+                <div class="row g-4">
+                    {% for event in popularEvents %}
+                        {% set imagePath = event.image %}
+                        {% if imagePath and '/public/' in imagePath %}
+                            {% set imagePath = imagePath|split('/public/')|last %}
+                        {% endif %}
+                        <div class="col-md-6 col-lg-4">
+                            <article class="card h-100 home-event-card" style="border-top: 5px solid {{ event.category and event.category.color ? event.category.color : '#6c757d' }};">
+                                {% if imagePath %}
+                                    <img src="{{ imagePath starts with('http') ? imagePath : asset(imagePath) }}" class="home-event-image" alt="Image de l'événement {{ event.title }}">
+                                {% endif %}
+                                <div class="card-body">
+                                    {% if event.category %}
+                                        <span class="home-category-chip" style="background-color: {{ event.category.color ?: '#6c757d' }};">{{ event.category.label }}</span>
+                                    {% endif %}
+                                    <h5 class="card-title">{{ event.title }}</h5>
+                                    <p class="home-event-meta"><i class="fas fa-calendar"></i> {{ event.startAt|date('d/m/Y H:i') }}</p>
+                                    <p class="home-event-meta"><i class="fas fa-map-marker-alt"></i> {{ event.location }}</p>
+                                    <p class="home-event-description">{{ event.description ?: 'Aucune description disponible.' }}</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="badge bg-info text-dark">
+                                            <i class="fas fa-users"></i> {{ event.users|length }} participant(s)
+                                        </span>
+                                        <a href="{{ path('event_show', {id: event.id}) }}" class="btn btn-sm btn-primary">Voir détails</a>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if upcomingEvents is not empty %}
+            <section>
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h2 class="home-section-title mb-0">Prochains événements</h2>
+                    <a href="{{ path('event_index') }}" class="btn btn-outline-primary">Voir tous</a>
+                </div>
+                <div class="row g-4">
+                    {% for event in upcomingEvents %}
+                        {% set imagePath = event.image %}
+                        {% if imagePath and '/public/' in imagePath %}
+                            {% set imagePath = imagePath|split('/public/')|last %}
+                        {% endif %}
+                        <div class="col-md-6 col-lg-4">
+                            <article class="card h-100 home-event-card" style="border-top: 5px solid {{ event.category and event.category.color ? event.category.color : '#6c757d' }};">
+                                {% if imagePath %}
+                                    <img src="{{ imagePath starts with('http') ? imagePath : asset(imagePath) }}" class="home-event-image" alt="Image de l'événement {{ event.title }}">
+                                {% endif %}
+                                <div class="card-body">
+                                    {% if event.category %}
+                                        <span class="home-category-chip" style="background-color: {{ event.category.color ?: '#6c757d' }};">{{ event.category.label }}</span>
+                                    {% endif %}
+                                    <h5 class="card-title">{{ event.title }}</h5>
+                                    <p class="home-event-meta"><i class="fas fa-calendar"></i> {{ event.startAt|date('d/m/Y H:i') }}</p>
+                                    <p class="home-event-meta"><i class="fas fa-map-marker-alt"></i> {{ event.location }}</p>
+                                    {% if event.endAt %}
+                                        <p class="home-event-meta"><i class="fas fa-clock"></i> Fin: {{ event.endAt|date('d/m/Y H:i') }}</p>
+                                    {% endif %}
+                                    <p class="home-event-description">{{ event.description ?: 'Aucune description disponible.' }}</p>
+                                    <a href="{{ path('event_show', {id: event.id}) }}" class="btn btn-sm btn-primary">Voir détails</a>
+                                </div>
+                            </article>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if categories is empty and popularEvents is empty and upcomingEvents is empty %}
+            <div class="home-empty">Aucun contenu à afficher pour le moment.</div>
+        {% endif %}
+    </div>
+{% endblock %}
+

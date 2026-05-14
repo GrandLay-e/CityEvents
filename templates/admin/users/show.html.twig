@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ user.email }} - Administration{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 bg-light min-vh-100">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Détails Utilisateur</h1>
+            <a href="{{ path('admin_users') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-2"></i>Retour</a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <dl class="row">
+                    <dt class="col-sm-3">Email:</dt>
+                    <dd class="col-sm-9"><code>{{ user.email }}</code></dd>
+
+                    <dt class="col-sm-3">Nom:</dt>
+                    <dd class="col-sm-9">{{ user.firstName }} {{ user.lastName }}</dd>
+
+                    <dt class="col-sm-3">Rôles:</dt>
+                    <dd class="col-sm-9">
+                        {% for role in user.roles %}
+                            <span class="badge bg-info me-2">{{ role|replace({'ROLE_': ''}) }}</span>
+                        {% endfor %}
+                    </dd>
+
+                    <dt class="col-sm-3">Date de création:</dt>
+                    <dd class="col-sm-9">{{ user.createdAt ? user.createdAt|date('d/m/Y H:i') : '-' }}</dd>
+
+                    <dt class="col-sm-3">Événements participés:</dt>
+                    <dd class="col-sm-9"><span class="badge bg-success">{{ user.events|length }}</span></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="mt-4">
+            <form method="POST" action="{{ path('admin_users_delete', {id: user.id}) }}" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                <input type="hidden" name="_token" value="{{ csrf_token('delete_user') }}">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-trash me-2"></i>Supprimer l'utilisateur</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

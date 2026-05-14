@@ -1,0 +1,78 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Créer un événement - Administration{% endblock %}
+
+{% block body %}
+<div class="container-fluid py-4 bg-light min-vh-100">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="h3 mb-0">Créer un Événement</h1>
+            <a href="{{ path('admin_events') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-2"></i>Retour</a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': 'novalidate'}}) }}
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_widget(form.title, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.title) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_widget(form.category, {'attr': {'class': 'form-select'}}) }}
+                            {{ form_errors(form.category) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_widget(form.description, {'attr': {'class': 'form-control', 'rows': '5'}}) }}
+                        {{ form_errors(form.description) }}
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_widget(form.startAt, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.startAt) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_widget(form.endAt, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.endAt) }}
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            {{ form_widget(form.location, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.location) }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form_widget(form.city, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(form.city) }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_widget(form.capacity, {'attr': {'class': 'form-control', 'type': 'number'}}) }}
+                        {{ form_errors(form.capacity) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_widget(form.price, {'attr': {'class': 'form-control', 'type': 'number', 'step': '0.01'}}) }}
+                        {{ form_errors(form.price) }}
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form_widget(form.imageFile, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.imageFile) }}
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Créer l'événement</button>
+                    </div>
+                {{ form_end(form, {'render_rest': false}) }}
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
